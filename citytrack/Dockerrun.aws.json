@@ -1,0 +1,10 @@
+{
+    "AWSEBDockerrunVersion": "1",
+    "Image": {
+        "Name":"danylokol/citytrack-backend:__TAG__",
+        "Update":"true"
+    },
+    "Ports": [
+        {"ContainerPort": "80"}
+    ]
+}
