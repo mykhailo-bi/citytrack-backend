@@ -7,7 +7,7 @@ class UserSerializer(serializers.ModelSerializer):
         model = UserProfile
         fields = ['clerk_id', 'first_name', 'last_name', 'email', 'created_at']
 
-class LocationSerializer(serializers.ModelSerializer):
+class LocationSerializer(GeoFeatureModelSerializer):
     class Meta:
         model = Location
         geo_field = "point"
