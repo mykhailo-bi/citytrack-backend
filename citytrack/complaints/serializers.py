@@ -71,3 +71,10 @@ class UpdateComplaintSerializer(serializers.ModelSerializer):
     
         instance.save()
         return instance
+    
+
+class UpdateAdminStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserProfile
+        fields = ['is_admin']
+        read_only_fields = []

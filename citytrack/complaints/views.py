@@ -1,10 +1,11 @@
 from django.shortcuts import render
 from rest_framework import generics, permissions, viewsets
 from .models import Location, Complaint, UserProfile
-from .serializers import LocationSerializer, ComplaintSerializer, UpdateComplaintSerializer
+from .serializers import LocationSerializer, ComplaintSerializer, UpdateComplaintSerializer, UpdateAdminStatusSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
+from .permissions import IsCustomAdmin
 from rest_framework import status
 
 
@@ -73,7 +74,27 @@ class ComplaintView(APIView):
         
         complaint.delete()
         return Response({'status': 'Deleted succesfully'}, status=status.HTTP_204_NO_CONTENT)
+    
+
+class UserView(APIView):
+    permission_classes = [IsAdminUser]
+    def patch(self, request, user_id):
+        try:
+            user_profile = UserProfile.objects.get(clerk_id = user_id)
+        except UserProfile.DoesNotExist:
+            return Response({'error': 'User not found'}, status = status.HTTP_404_NOT_FOUND)
         
+        serializer = UpdateAdminStatusSerializer(
+            user_profile,
+            data = request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status = status.HTTP_200_OK)
+
+        return Response(serializer.errors, status = status.HTTP_400_BAD_REQUEST)        
 
         
 
