@@ -78,3 +78,9 @@ class UpdateAdminStatusSerializer(serializers.ModelSerializer):
         model = UserProfile
         fields = ['is_admin']
         read_only_fields = []
+
+
+class ComplaintStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Complaint
+        fields = ['status']

@@ -1,4 +1,4 @@
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import BasePermission, IsAdminUser
 from .models import UserProfile
 
 class IsCustomAdmin(BasePermission):
@@ -11,3 +11,7 @@ class IsCustomAdmin(BasePermission):
             return profile.is_admin
         except UserProfile.DoesNotExist:
             return False
+        
+class IsAdminOrCustomAdmin(BasePermission):
+    def has_permission(self, request, view):
+        return IsAdminUser().has_permission(request, view) or IsCustomAdmin().has_permission(request, view)
