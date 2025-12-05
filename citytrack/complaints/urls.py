@@ -9,7 +9,8 @@ urlpatterns = [
          name='complaint-list-create'),
      path('complaints/<int:complaint_id>/', views.ComplaintView.as_view(), 
          name = 'complaint-detail'),
-     path('admin/сomplaints/<int:complaint_id>/status/', views.AdminComplaintStatusView.as_view(), name = "complaint-status-change")
+     path('admin/сomplaints/<int:complaint_id>/status/', views.AdminComplaintStatusView.as_view(), name = "complaint-status-change"),
+     path('admin/users/<str:clerk_id>/set-admin/', views.UserView.as_view(), name='set-user-admin'),
 ]
 
 if settings.DEBUG:
