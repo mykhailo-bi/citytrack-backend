@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Complaint, Location, UserProfile
+from .models import Complaint, Location, UserProfile, Comment
 from rest_framework_gis.serializers import GeoFeatureModelSerializer
 
 class UserSerializer(serializers.ModelSerializer):
@@ -84,3 +84,10 @@ class ComplaintStatusSerializer(serializers.ModelSerializer):
     class Meta:
         model = Complaint
         fields = ['status']
+
+    
+class CommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comment
+        fields = ['comment_id','complaint_id','user_id', 'description', 'created_at']
+        read_only_fields = ("comment_id", "created_at", "user_id")

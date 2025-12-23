@@ -67,4 +67,12 @@ class Complaint(models.Model):
     class Meta:
         db_table = 'complaints'
 
+
+class Comment(models.Model):
+    comment_id = models.AutoField(primary_key=True)
+    complaint_id = models.ForeignKey(Complaint, on_delete=models.CASCADE)
+    user_id = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    description = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
     
