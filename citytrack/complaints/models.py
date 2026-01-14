@@ -20,7 +20,7 @@ class DormitoryBuilding(models.Model):
 
 class DormitoryFloor(models.Model):
     floor_id = models.AutoField(primary_key=True)
-    building_id = models.ForeignKey(DormitoryBuilding, on_delete=models.CASCADE)
+    building = models.ForeignKey(DormitoryBuilding, on_delete=models.CASCADE)
     floor_number = models.IntegerField()
 
     class Meta:
@@ -29,14 +29,14 @@ class DormitoryFloor(models.Model):
 
 class DormitoryRoom(models.Model):
     room_id = models.AutoField(primary_key=True)
-    floor_id = models.ForeignKey(DormitoryFloor, on_delete=models.CASCADE)
+    floor = models.ForeignKey(DormitoryFloor, on_delete=models.CASCADE)
     room_number = models.CharField(max_length=10)
 
     class Meta:
         db_table = 'dormitory_room'
 
 class UserProfile(models.Model):
-    user_id = models.OneToOneField(
+    user = models.OneToOneField(
         User, 
         on_delete=models.CASCADE, 
         related_name='profile', 
@@ -46,7 +46,7 @@ class UserProfile(models.Model):
     last_name = models.CharField(max_length=50, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     is_admin = models.BooleanField(default=False)
-    room_id = models.ForeignKey(DormitoryRoom, on_delete=models.CASCADE)
+    room = models.ForeignKey(DormitoryRoom, on_delete=models.CASCADE)
     email = models.CharField(max_length=255)
     
     def __str__(self):
@@ -86,8 +86,8 @@ class Complaint(models.Model):
 
 class Comment(models.Model):
     comment_id = models.AutoField(primary_key=True)
-    complaint_id = models.ForeignKey(Complaint, on_delete=models.CASCADE)
-    user_id = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    complaint = models.ForeignKey(Complaint, on_delete=models.CASCADE)
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
     description = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 

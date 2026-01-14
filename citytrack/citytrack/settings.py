@@ -93,10 +93,6 @@ CORS_ALLOW_ALL_ORIGINS = True
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-if os.name == 'nt':
-    GDAL_LIBRARY_PATH = config('GDAL_LIBRARY_PATH', default=None)
-    GEOS_LIBRARY_PATH = config('GEOS_LIBRARY_PATH', default=None)
-    PROJ_LIBRARY_PATH = config('PROJ_LIBRARY_PATH', default=None)
 
 DATABASES = {
     'default': {
