@@ -26,10 +26,11 @@ SECRET_KEY = 'django-insecure-ug19sjvlpozd&*m%^2*$v&w7*7z$-09kf(l8dpzf_&lt2!nh)y
 CLERK_SECRET_KEY = config('CLERK_SECRET_KEY')
 CLERK_PUBLISHABLE_KEY = config('CLERK_PUBLISHABLE_KEY')
 
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['citytrack-env-backend.eba-jqtpnsga.us-east-1.elasticbeanstalk.com']
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -101,11 +102,11 @@ if os.name == 'nt':
 DATABASES = {
     'default': {
         'ENGINE': 'django.contrib.gis.db.backends.postgis',
-        'NAME': config('DB_NAME'),
-        'USER': config('DB_USER'),
-        'PASSWORD': config('DB_PASSWORD'),
-        'HOST': config('DB_HOST'),
-        'PORT': config('DB_PORT', default='5432'),
+        'NAME': os.environ.get('DB_NAME'),
+        'USER': os.environ.get('DB_USER'),
+        'PASSWORD': os.environ.get('DB_PASSWORD'),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
 
