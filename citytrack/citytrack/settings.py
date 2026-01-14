@@ -24,8 +24,8 @@ load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-ug19sjvlpozd&*m%^2*$v&w7*7z$-09kf(l8dpzf_&lt2!nh)y'
-CLERK_SECRET_KEY = config('CLERK_SECRET_KEY')
-CLERK_PUBLISHABLE_KEY = config('CLERK_PUBLISHABLE_KEY')
+CLERK_SECRET_KEY = config('CLERK_SECRET_KEY', default='')
+CLERK_PUBLISHABLE_KEY = config('CLERK_PUBLISHABLE_KEY', default='')
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 # SECURITY WARNING: don't run with debug turned on in production!

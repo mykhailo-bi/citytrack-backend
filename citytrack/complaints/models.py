@@ -47,6 +47,7 @@ class UserProfile(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     is_admin = models.BooleanField(default=False)
     room_id = models.ForeignKey(DormitoryRoom, on_delete=models.CASCADE)
+    email = models.CharField(max_length=255)
     
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
