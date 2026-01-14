@@ -7,7 +7,7 @@ class IsCustomAdmin(BasePermission):
             return False
         
         try:
-            profile = UserProfile.objects.get(clerk_id = request.user.id)
+            profile = UserProfile.objects.get(user=request.user)
             return profile.is_admin
         except UserProfile.DoesNotExist:
             return False

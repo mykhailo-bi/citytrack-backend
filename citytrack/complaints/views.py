@@ -1,11 +1,11 @@
 from django.shortcuts import render
 from rest_framework import generics, permissions, viewsets
-from .models import Location, Complaint, UserProfile, Comment
-from .serializers import LocationSerializer, ComplaintSerializer, UpdateComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer
+from .models import Complaint, UserProfile, Comment
+from .serializers import  ComplaintSerializer, UpdateComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
-from .permissions import IsCustomAdmin, IsAdminOrCustomAdmin
+from .permissions import IsCustomAdmin, IsAdminOrCustomAdmin, IsAdminUser
 from rest_framework import status
 
 
@@ -14,44 +14,49 @@ from rest_framework import status
 class ComplaintView(APIView):
     permission_classes = [IsAuthenticated]
 
+    def get(self, request):
+        try:
+            # This line works now because of related_name='profile' in models
+            user_profile = request.user.profile
+        except UserProfile.DoesNotExist:
+            # Use specific exception instead of generic AttributeError
+            return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
+        except AttributeError:
+             # Fallback if the user is not logged in or model is still broken
+            return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
+        
+        complaints = Complaint.objects.filter(user=user_profile)
+        serializer = ComplaintSerializer(complaints, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
     def post(self, request):
-        clerk_user = request.user
-        user_profile, _ = UserProfile.objects.get_or_create(
-            clerk_id=clerk_user.id,
+        # We try to get the profile, or create it if it doesn't exist
+        # We use defaults to prevent crashing if fields are missing
+        user_profile, created = UserProfile.objects.get_or_create(
+            user=request.user,
             defaults={
-                'email': clerk_user.email,
-                'first_name': clerk_user.first_name or '',
-                'last_name': clerk_user.last_name or ''
+                'email': request.user.email,
+                'first_name': request.user.first_name,
+                'last_name': request.user.last_name
             }
         )
 
-        data = request.data.copy()
-        data['user_id'] = user_profile.pk
-
-        serializer = ComplaintSerializer(data=data)
-        if(serializer.is_valid()):
+        serializer = ComplaintSerializer(
+            data={**request.data, "user": user_profile.user.id} 
+        )
+        if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
-    def get(self, request):
-        clerk_user = request.user
-        user_profile =  UserProfile.objects.filter(clerk_id=clerk_user.id).first()
-        if not user_profile:
-            return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
-        
-        complaint = Complaint.objects.filter(user_id=user_profile)
-        serializer = ComplaintSerializer(complaint, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-    
     def put(self, request, complaint_id):
-        clerk_user = request.user
-        user_profile =  UserProfile.objects.filter(clerk_id=clerk_user.id).first()
+        user = request.user
+        user_profile =  UserProfile.objects.filter(user = request.user).first()
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
-            complaint = Complaint.objects.get(complaint_id=complaint_id, user_id=user_profile)
+            complaint = Complaint.objects.get(complaint=complaint_id, user=user_profile)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -62,13 +67,13 @@ class ComplaintView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
     def delete(self, request, complaint_id):
-        clerk_user = request.user
-        user_profile =  UserProfile.objects.filter(clerk_id=clerk_user.id).first()
+        
+        user_profile =  UserProfile.objects.filter(user = request.user).first()
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
 
         try:
-            complaint = Complaint.objects.get(complaint_id=complaint_id, user_id=user_profile)
+            complaint = Complaint.objects.get(complaint=complaint_id, user=user_profile)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         
@@ -80,7 +85,7 @@ class UserView(APIView):
     permission_classes = [IsAdminUser]
     def patch(self, request, user_id):
         try:
-            user_profile = UserProfile.objects.get(clerk_id = user_id)
+            user_profile = UserProfile.objects.get(user = user_id)
         except UserProfile.DoesNotExist:
             return Response({'error': 'User not found'}, status = status.HTTP_404_NOT_FOUND)
         
@@ -102,7 +107,7 @@ class AdminComplaintStatusView(APIView):
 
     def patch(self, request, complaint_id):
         try:
-            complaint = Complaint.objects.get(complaint_id=complaint_id)
+            complaint = Complaint.objects.get(complaint=complaint_id)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         
@@ -122,23 +127,25 @@ class AdminComplaintStatusView(APIView):
 class CommentView(APIView):
     permission_classes = [IsAuthenticated]
     def post(self, request, complaint_id):
-        clerk_user = request.user
-        user_profile = UserProfile.objects.filter(clerk_id=clerk_user.id).first()
+       
+        user_profile = UserProfile.objects.filter( user = request.user).first()
 
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
-            complaint = Complaint.objects.get(complaint_id=complaint_id)
+            complaint = Complaint.objects.get(complaint=complaint_id)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         
 
-        data = request.data.copy()
-        data['user_id'] = user_profile.pk
-        data['complaint_id'] = complaint.pk
-
-        serializer = CommentSerializer
+        serializer = CommentSerializer(
+            data={
+                **request.data,
+                "user": user_profile.id,
+                "complaint": complaint.id
+            }
+        )
 
         if serializer.is_valid():
             serializer.save()
@@ -153,7 +160,7 @@ class CommentView(APIView):
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         
         comments = Comment.objects.filter(
-            complaint_id=complaint
+            complaint=complaint
         ).order_by("created_at")
         
         serializer = CommentSerializer(comments, many=True)
@@ -161,21 +168,21 @@ class CommentView(APIView):
     
 
     def delete(self, request, comment_id):
-        clerk_user = request.user
-        user_profile = UserProfile.objects.filter(clerk_id=clerk_user.id).first()
+       
+        user_profile = UserProfile.objects.filter(user = request.user).first()
         
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
-            comment = Comment.objects.get(comment_id=comment_id)
+            comment = Comment.objects.get(comment=comment_id)
         except Comment.DoesNotExist:
             return Response(
                 {'error': 'Comment not found'},
                 status=status.HTTP_404_NOT_FOUND
             )
         
-        if comment.user_id != user_profile or not user_profile.is_admin:
+        if comment.user != user_profile and not user_profile.is_admin:
             return Response({'error': 'Permission denied'},status=status.HTTP_403_FORBIDDEN)
 
         comment.delete()
