@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from .models import Complaint, UserProfile, Comment
-from rest_framework_gis.serializers import GeoFeatureModelSerializer
+
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
