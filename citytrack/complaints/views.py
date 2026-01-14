@@ -16,13 +16,10 @@ class ComplaintView(APIView):
 
     def get(self, request):
         try:
-            # This line works now because of related_name='profile' in models
             user_profile = request.user.profile
         except UserProfile.DoesNotExist:
-            # Use specific exception instead of generic AttributeError
             return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
         except AttributeError:
-             # Fallback if the user is not logged in or model is still broken
             return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
         
         complaints = Complaint.objects.filter(user=user_profile)
@@ -30,8 +27,7 @@ class ComplaintView(APIView):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
-        # We try to get the profile, or create it if it doesn't exist
-        # We use defaults to prevent crashing if fields are missing
+
         user_profile, created = UserProfile.objects.get_or_create(
             user=request.user,
             defaults={
