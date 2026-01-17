@@ -74,7 +74,7 @@ class Complaint(models.Model):
     category = models.ForeignKey(ComplaintCategory, on_delete=models.CASCADE)
     status = models.CharField(max_length=50, choices=COMPLAINT_STATUS, default='pending')
     photo_url = models.ImageField(upload_to='complaint_photos/', blank=True, null=True)
-    counter = models.IntegerField()
+    counter = models.IntegerField(default=0)
     
 
     def __str__(self):

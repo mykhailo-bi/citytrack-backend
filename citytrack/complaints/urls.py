@@ -6,7 +6,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('complaints/', views.ComplaintView.as_view(), name='complaint-list-create'),
-    path('complaints/<int:complaint_id>/', views.ComplaintView.as_view(), name = 'complaint-detail'),
+    path('complaints/<int:complaint_id>/', views.ComplaintDetailView.as_view(), name = 'complaint-detail'),
     path('complaints/<int:complaint_id>/comments', views.CommentView.as_view(), name="comments"),
     path( "comments/<int:comment_id>/", views.CommentView.as_view(),name="delete-comment"),
     path('admin/сomplaints/<int:complaint_id>/status/', views.AdminComplaintStatusView.as_view(), name = "complaint-status-change"),

@@ -11,20 +11,14 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class ComplaintSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Complaint
-        fields = ['complaint_id','user', 'title', 'description', 'category', 'status', 'photo', 'created_at']
-
-    
-class UpdateComplaintSerializer(serializers.ModelSerializer):
+        fields = ['complaint_id', 'user', 'title', 'description', 'category', 'status', 'photo_url', 'created_at', 'counter']
+        read_only_fields = ['counter', 'complaint_id', 'created_at', 'user']
 
 
-    class Meta:
-        model = Complaint
-        fields = ['complaint_id','user', 'title', 'description', 'category', 'status', 'photo', 'created_at']
 
-    
+
 
 class UpdateAdminStatusSerializer(serializers.ModelSerializer):
     class Meta:
