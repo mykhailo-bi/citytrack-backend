@@ -1,7 +1,9 @@
 from django.shortcuts import render
 from rest_framework import generics, permissions, viewsets
+from rest_framework.parsers import MultiPartParser, FormParser
+
 from .models import Complaint, UserProfile, Comment
-from .serializers import  ComplaintSerializer, UpdateComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UserSerializer, UpdateUserSerializer
+from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
@@ -21,61 +23,61 @@ class ComplaintView(APIView):
             return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
         except AttributeError:
             return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
-        
+
         complaints = Complaint.objects.filter(user=user_profile)
         serializer = ComplaintSerializer(complaints, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     def post(self, request):
-
-        user_profile, created = UserProfile.objects.get_or_create(
-            user=request.user,
-            defaults={
-                'email': request.user.email,
-                'first_name': request.user.first_name,
-                'last_name': request.user.last_name
-            }
-        )
-
-        serializer = ComplaintSerializer(
-            data={**request.data, "user": user_profile.user.id} 
-        )
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
-    def put(self, request, complaint_id):
-        user = request.user
-        user_profile =  UserProfile.objects.filter(user = request.user).first()
+        user_profile = UserProfile.objects.filter(user=request.user).first()
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
-        
+        serializer = ComplaintSerializer(
+            data={**request.data}
+        )
+        if serializer.is_valid():
+            serializer.save(user=user_profile)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class ComplaintDetailView(APIView):
+    parser_classes = (MultiPartParser, FormParser)
+    def get(self, request, complaint_id):
+        user_profile = UserProfile.objects.filter(user=request.user).first()
+        if not user_profile:
+            return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         try:
-            complaint = Complaint.objects.get(complaint=complaint_id, user=user_profile)
+            complaint = Complaint.objects.get(complaint_id=complaint_id, user=user_profile)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
+        serializer = ComplaintSerializer(complaint)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
-        serializer = UpdateComplaintSerializer(complaint, data=request.data, partial=True)
+    def put(self, request, complaint_id):
+        user_profile = UserProfile.objects.filter(user=request.user).first()
+        if not user_profile:
+            return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
+        try:
+            complaint = Complaint.objects.get(complaint_id=complaint_id, user=user_profile)
+        except Complaint.DoesNotExist:
+            return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
+        serializer = ComplaintSerializer(complaint, data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data, status=status.HTTP_200_OK)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+
     def delete(self, request, complaint_id):
-        
-        user_profile =  UserProfile.objects.filter(user = request.user).first()
+        user_profile = UserProfile.objects.filter(user=request.user).first()
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
-
         try:
             complaint = Complaint.objects.get(complaint=complaint_id, user=user_profile)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
-        
+
         complaint.delete()
         return Response({'status': 'Deleted succesfully'}, status=status.HTTP_204_NO_CONTENT)
-    
 
 class UpdateUserStatusView(APIView):
     permission_classes = [IsAdminUser]
