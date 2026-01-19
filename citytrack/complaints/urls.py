@@ -10,7 +10,8 @@ urlpatterns = [
     path('complaints/<int:complaint_id>/comments', views.CommentView.as_view(), name="comments"),
     path( "comments/<int:comment_id>/", views.CommentView.as_view(),name="delete-comment"),
     path('admin/сomplaints/<int:complaint_id>/status/', views.AdminComplaintStatusView.as_view(), name = "complaint-status-change"),
-    path('admin/users/<str:clerk_id>/set-admin/', views.UserView.as_view(), name='set-user-admin'),
+    path('admin/users/<str:clerk_id>/set-admin/', views.UpdateUserStatusView.as_view(), name='set-user-admin'),
+    path('profile/', views.UserProfileView.as_view(), name="user-profile")
 ]
 
 if settings.DEBUG:
