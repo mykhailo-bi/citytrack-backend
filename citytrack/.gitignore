@@ -1,2 +1,20 @@
 .env
 *.env
+# Python
+citytrack/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django
+media/
+staticfiles/
+
+# Env
+.env
+venv/
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
