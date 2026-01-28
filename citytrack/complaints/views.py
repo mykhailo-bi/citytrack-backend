@@ -53,8 +53,13 @@ class UserComplaintView(APIView):
             return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
         except AttributeError:
             return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
-
+        category_param=request.query_params.get('category')
+        status_param=request.query_params.get('status')
         complaints = Complaint.objects.filter(user=user_profile)
+        if category_param:
+            complaints = complaints.filter(category_id=category_param)
+        if status_param:
+            complaints = complaints.filter(status=status_param)
         serializer = ComplaintSerializer(complaints, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
