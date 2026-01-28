@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework import generics, permissions, viewsets
 from rest_framework.parsers import MultiPartParser, FormParser
 
-from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom
+from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom, ComplaintCategory
 from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer, UpdateUserRoomSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -15,6 +15,7 @@ from rest_framework import status
 
 class ComplaintView(APIView):
     permission_classes = [IsAuthenticated]
+    parser_classes = (MultiPartParser, FormParser)
 
     def get(self, request):
         try:
@@ -32,11 +33,49 @@ class ComplaintView(APIView):
         user_profile = UserProfile.objects.filter(user=request.user).first()
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
-        serializer = ComplaintSerializer(
-            data={**request.data}
-        )
+        building_num = request.data.get('building_number') 
+        floor_num = request.data.get('floor_number')       
+        room_num = request.data.get('room_number')
+        category_num = request.data.get('room')         
+        category_obj = None
+        target_room = None
+        if building_num and floor_num and room_num:
+            try:
+                building = DormitoryBuilding.objects.get(number=building_num)
+                floor, _ = DormitoryFloor.objects.get_or_create(
+                    building=building,
+                    floor_number=floor_num
+                )
+                target_room, _ = DormitoryRoom.objects.get_or_create(
+                    floor=floor,
+                    room_number=room_num
+                )
+
+            except DormitoryBuilding.DoesNotExist:
+                return Response(
+                    {'error': f'Building "{building_num}" not found.'}, 
+                    status=status.HTTP_404_NOT_FOUND
+                )
+            except Exception as e:
+                return Response({'error': f'Can`t find the room: {str(e)}'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+        elif user_profile.room:
+            target_room = user_profile.room
+
+        if category_num:
+            category_obj, _ = ComplaintCategory.objects.get_or_create(name=category_num)
+        else:
+            return Response(
+                {'error': 'Category name is required'}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+
+        data = request.data.copy()
+        serializer = ComplaintSerializer(data=data)
         if serializer.is_valid():
-            serializer.save(user=user_profile)
+            serializer.save(user=user_profile, room = target_room, category = category_obj)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -102,6 +141,7 @@ class UpdateUserStatusView(APIView):
 
 class UserProfileView(APIView):
     permission_classes=[IsAuthenticated]
+    parser_classes = (MultiPartParser, FormParser)
     def get(self, request):
         try:
             user_profile = (
