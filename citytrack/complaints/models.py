@@ -69,6 +69,7 @@ class ComplaintCategory(models.Model):
 class Complaint(models.Model):
     complaint_id = models.AutoField(primary_key=True)
     user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    room = models.ForeignKey(DormitoryRoom, on_delete=models.CASCADE, null=True, blank=True, related_name='complaints')
     title = models.CharField(max_length=200)
     description = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)

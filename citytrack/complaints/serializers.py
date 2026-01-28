@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom
+from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom, ComplaintCategory
 
 
 
@@ -26,13 +26,13 @@ class DormitoryRoomSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
-    room = DormitoryRoomSerializer()
+    room = DormitoryRoomSerializer(read_only=True)
     class Meta:
         model = UserProfile
-        fields = ['user', 'first_name', 'last_name', 'email', 'created_at', 'room', 'photo_url']
+        fields = ['user', 'first_name', 'last_name', 'email', 'room', 'photo_url']
+
 
 class UpdateUserSerializer(serializers.ModelSerializer):
-    room = DormitoryRoomSerializer()
     class Meta:
         model = UserProfile
         fields = ['first_name', 'last_name', 'email', 'photo_url']
@@ -44,19 +44,25 @@ class UpdateUserRoomSerializer(serializers.Serializer):
     room_number = serializers.CharField()
 
 
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ComplaintCategory
+        fields = ['name']
+
 
 class UserComplaintSerializer(serializers.ModelSerializer):
-    room = DormitoryRoomSerializer()
     class Meta:
         model = UserProfile
-        fields = ['first_name', 'last_name','room', 'photo_url']
+        fields = ['first_name', 'last_name', 'photo_url']
 
 class ComplaintSerializer(serializers.ModelSerializer):
-    user = UserComplaintSerializer()
+    category = CategorySerializer(read_only=True)
+    room = DormitoryRoomSerializer(read_only=True)
+    user = UserComplaintSerializer(read_only=True)
     class Meta:
         model = Complaint
-        fields = ['complaint_id', 'user', 'title', 'description', 'category', 'status', 'photo_url', 'created_at', 'counter']
-        read_only_fields = ['counter', 'complaint_id', 'created_at', 'user']
+        fields = ['complaint_id', 'user', 'title', 'description', 'category', 'status', 'photo_url', 'created_at', 'counter','room']
+        read_only_fields = ['counter', 'complaint_id', 'created_at', 'user', 'status']
 
 
 
