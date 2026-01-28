@@ -48,6 +48,7 @@ class UserProfile(models.Model):
     is_admin = models.BooleanField(default=False)
     room = models.ForeignKey(DormitoryRoom, on_delete=models.CASCADE)
     email = models.CharField(max_length=255)
+    photo_url = models.ImageField(upload_to='user_photos/', blank=True, null=True)
     
     def __str__(self):
         return f"{self.first_name} {self.last_name}"

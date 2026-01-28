@@ -2,8 +2,8 @@ from django.shortcuts import render
 from rest_framework import generics, permissions, viewsets
 from rest_framework.parsers import MultiPartParser, FormParser
 
-from .models import Complaint, UserProfile, Comment
-from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer
+from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom
+from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer, UpdateUserRoomSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
@@ -233,3 +233,58 @@ class CommentView(APIView):
         return Response({'status': 'Deleted successfully'},status=status.HTTP_204_NO_CONTENT)
 
 
+class UpdateUserRoomView(APIView):
+    permission_classes=[IsAuthenticated]
+    def patch(self, request):
+        try:
+            user_profile = (
+                UserProfile.objects.get(user=request.user)
+            )
+        except UserProfile.DoesNotExist:
+            return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
+        except AttributeError:
+            return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
+        
+        serializer = UpdateUserRoomSerializer(data=request.data)
+        
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        building_number = serializer.validated_data['building_number']
+        floor_number = serializer.validated_data['floor_number']
+        room_number = serializer.validated_data['room_number']
+        try:
+            building = DormitoryBuilding.objects.get(number=building_number)
+        except DormitoryBuilding.DoesNotExist:
+            return Response(
+                {'error': 'Building not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        try:
+            floor = DormitoryFloor.objects.get(
+                building=building,
+                floor_number=floor_number
+            )
+        except DormitoryFloor.DoesNotExist:
+            return Response(
+                {'error': 'Floor not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        try:
+            room, created = DormitoryRoom.objects.get_or_create(
+                floor=floor,
+                room_number=room_number
+            )
+        except DormitoryRoom.DoesNotExist:
+            return Response(
+                {'error': 'Room not found'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+        user_profile.room = room
+        user_profile.save()
+
+        return Response(
+            {'status': 'Room updated successfully'},
+            status=status.HTTP_200_OK
+        )

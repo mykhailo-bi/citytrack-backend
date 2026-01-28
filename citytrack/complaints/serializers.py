@@ -29,16 +29,30 @@ class UserSerializer(serializers.ModelSerializer):
     room = DormitoryRoomSerializer()
     class Meta:
         model = UserProfile
-        fields = ['user', 'first_name', 'last_name', 'email', 'created_at', 'room']
+        fields = ['user', 'first_name', 'last_name', 'email', 'created_at', 'room', 'photo_url']
 
 class UpdateUserSerializer(serializers.ModelSerializer):
     room = DormitoryRoomSerializer()
     class Meta:
         model = UserProfile
-        fields = ['first_name', 'last_name', 'email']
+        fields = ['first_name', 'last_name', 'email', 'photo_url']
 
+
+class UpdateUserRoomSerializer(serializers.Serializer):
+    building_number = serializers.CharField()
+    floor_number = serializers.IntegerField()
+    room_number = serializers.CharField()
+
+
+
+class UserComplaintSerializer(serializers.ModelSerializer):
+    room = DormitoryRoomSerializer()
+    class Meta:
+        model = UserProfile
+        fields = ['first_name', 'last_name','room', 'photo_url']
 
 class ComplaintSerializer(serializers.ModelSerializer):
+    user = UserComplaintSerializer()
     class Meta:
         model = Complaint
         fields = ['complaint_id', 'user', 'title', 'description', 'category', 'status', 'photo_url', 'created_at', 'counter']
@@ -70,3 +84,5 @@ class CommentSerializer(serializers.ModelSerializer):
 
     def get_user_name(self, obj):
         return f"{obj.user.first_name} {obj.user.last_name}".strip()
+
+
