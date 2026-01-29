@@ -30,7 +30,7 @@ class ComplaintView(APIView):
         if status_param:
             complaints = complaints.filter(status=status_param)
         if corps_param:
-            complaints = complaints.filter(user__room__floor__building=corps_param)
+            complaints = complaints.filter(user__room__floor__building__number=corps_param)
         serializer = ComplaintSerializer(complaints, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
