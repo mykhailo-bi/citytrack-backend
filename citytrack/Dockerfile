@@ -22,7 +22,7 @@ RUN pip install --upgrade pip
 RUN pip install -r requirements.txt
 
 # Copy project
-COPY . /app/
+COPY . .
 
 # Collect static files (optional if using static files)
 RUN python manage.py collectstatic --noinput
@@ -31,5 +31,5 @@ RUN python manage.py collectstatic --noinput
 EXPOSE 8000
 
 # Start the Django app using gunicorn
-CMD ["gunicorn", "citytrack.wsgi:application", "--bind", "0.0.0.0:80"]
+CMD ["python","-m","gunicorn", "citytrack.wsgi:application", "--bind", "0.0.0.0:80"]
 
