@@ -92,3 +92,9 @@ class CommentSerializer(serializers.ModelSerializer):
         return f"{obj.user.first_name} {obj.user.last_name}".strip()
 
 
+class ComplaintCountSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Complaint
+        fields = ['counter']
+        read_only_fields = ['counter']
+
