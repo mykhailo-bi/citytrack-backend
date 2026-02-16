@@ -111,7 +111,7 @@ class ComplaintDetailView(APIView):
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         try:
-            complaint = Complaint.objects.get(complaint=complaint_id, user=user_profile)
+            complaint = Complaint.objects.get(complaint_id=complaint_id, user=user_profile)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
 
@@ -189,7 +189,7 @@ class AdminComplaintStatusView(APIView):
 
     def patch(self, request, complaint_id):
         try:
-            complaint = Complaint.objects.get(complaint=complaint_id)
+            complaint = Complaint.objects.get(complaint_id=complaint_id)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         
@@ -216,7 +216,7 @@ class CommentView(APIView):
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
-            complaint = Complaint.objects.get(complaint=complaint_id)
+            complaint = Complaint.objects.get(complaint_id=complaint_id)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         

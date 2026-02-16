@@ -29,7 +29,7 @@ class UserSerializer(serializers.ModelSerializer):
     room = DormitoryRoomSerializer(read_only=True)
     class Meta:
         model = UserProfile
-        fields = ['user', 'first_name', 'last_name', 'email', 'room', 'photo_url']
+        fields = ['user', 'first_name', 'last_name', 'email', 'room', 'photo_url', 'is_admin']
 
 
 class UpdateUserSerializer(serializers.ModelSerializer):
