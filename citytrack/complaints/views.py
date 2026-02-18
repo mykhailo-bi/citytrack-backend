@@ -1,9 +1,10 @@
 from django.shortcuts import render
+from django.db.models import F
 from rest_framework import generics, permissions, viewsets
 from rest_framework.parsers import MultiPartParser, FormParser
 
 from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom, ComplaintCategory
-from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer, UpdateUserRoomSerializer
+from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer, UpdateUserRoomSerializer, ComplaintCountSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
@@ -365,3 +366,18 @@ class UpdateUserRoomView(APIView):
             {'status': 'Room updated successfully'},
             status=status.HTTP_200_OK
         )
+
+
+class ComplaintCounterView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, complaint_id):
+        try:
+            complaint = Complaint.objects.get(complaint_id=complaint_id)
+            complaint.counter = F('counter') + 1
+            complaint.save()
+            complaint.refresh_from_db()
+            serializer = ComplaintCountSerializer(complaint)
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        except Complaint.DoesNotExist:
+            return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
