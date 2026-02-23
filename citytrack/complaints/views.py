@@ -44,7 +44,7 @@ class ComplaintDetailView(APIView):
         if not user_profile.is_admin:
             return Response({'error': 'Forbidden'}, status=status.HTTP_403_FORBIDDEN)
         try:
-            complaint = Complaint.objects.get(complaint_id=complaint_id, user=user_profile)
+            complaint = Complaint.objects.get(complaint_id=complaint_id)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         serializer = ComplaintSerializer(complaint)
@@ -243,7 +243,7 @@ class AdminComplaintStatusView(APIView):
         return Response(serializer.errors, status = status.HTTP_400_BAD_REQUEST)    
 
 
-class CommentView(APIView):
+class CommentListView(APIView):
     permission_classes = [IsAuthenticated]
     def post(self, request, complaint_id):
        
@@ -253,24 +253,17 @@ class CommentView(APIView):
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
-            complaint = Complaint.objects.get(complaint=complaint_id)
+            complaint = Complaint.objects.get(complaint_id=complaint_id)
         except Complaint.DoesNotExist:
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         
 
-        serializer = CommentSerializer(
-            data={
-                **request.data,
-                "user": user_profile.id,
-                "complaint": complaint.id
-            }
-        )
-
+        serializer = CommentSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+            serializer.save(user=user_profile, complaint_id=complaint_id)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
     
     def get(self, request, complaint_id):
         try:
@@ -279,7 +272,7 @@ class CommentView(APIView):
             return Response({'error': 'Complaint not found'}, status=status.HTTP_404_NOT_FOUND)
         
         comments =( Comment.objects
-                   .filter(complaint=complaint)
+                   .filter(complaint_id=complaint_id)
                    .select_related("user")
                    .order_by("created_at")
                    )
@@ -287,7 +280,8 @@ class CommentView(APIView):
         serializer = CommentSerializer(comments, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
     
-
+class CommentDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
     def delete(self, request, comment_id):
        
         user_profile = UserProfile.objects.filter(user = request.user).first()
@@ -296,7 +290,7 @@ class CommentView(APIView):
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
         
         try:
-            comment = Comment.objects.get(comment=comment_id)
+            comment = Comment.objects.get(comment_id=comment_id)
         except Comment.DoesNotExist:
             return Response(
                 {'error': 'Comment not found'},
