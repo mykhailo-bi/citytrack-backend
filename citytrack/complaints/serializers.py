@@ -85,8 +85,8 @@ class CommentSerializer(serializers.ModelSerializer):
     user_name = serializers.SerializerMethodField()
     class Meta:
         model = Comment
-        fields = ['comment_id','complaint','user_name', 'description', 'created_at']
-        read_only_fields = ("comment", "created_at", "user")
+        fields = ['comment_id','complaint','user','user_name', 'description', 'created_at']
+        read_only_fields = ("created_at", "user")
 
     def get_user_name(self, obj):
         return f"{obj.user.first_name} {obj.user.last_name}".strip()
