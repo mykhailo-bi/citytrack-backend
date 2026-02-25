@@ -3,7 +3,7 @@ from django.db.models import F
 from rest_framework import generics, permissions, viewsets
 from rest_framework.parsers import MultiPartParser, FormParser
 
-from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom, ComplaintCategory
+from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom, ComplaintCategory, ComplaintVote
 from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer, UpdateUserRoomSerializer, ComplaintCountSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -367,7 +367,17 @@ class ComplaintCounterView(APIView):
 
     def patch(self, request, complaint_id):
         try:
+            user_profile = request.user.profile
+        except UserProfile.DoesNotExist:
+            return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
+        try:
             complaint = Complaint.objects.get(complaint_id=complaint_id)
+            if ComplaintVote.objects.filter(user=user_profile, complaint=complaint).exists():
+                return Response(
+                    {'error': 'You have already voted'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+            ComplaintVote.objects.create(user=user_profile, complaint=complaint)
             complaint.counter = F('counter') + 1
             complaint.save()
             complaint.refresh_from_db()
