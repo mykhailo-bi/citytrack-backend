@@ -95,3 +95,13 @@ class Comment(models.Model):
 
     class Meta:
         db_table = 'comment'
+
+
+class ComplaintVote(models.Model):
+    user = models.ForeignKey(UserProfile, on_delete=models.CASCADE)
+    complaint = models.ForeignKey(Complaint, on_delete=models.CASCADE, related_name='votes')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'complaint_vote'
+        unique_together = ('user', 'complaint')
