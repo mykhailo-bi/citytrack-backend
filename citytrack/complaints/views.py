@@ -118,6 +118,7 @@ class UserComplaintView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class UserComplaintDetailView(APIView):
+    permission_classes = [IsAuthenticated]
     parser_classes = (MultiPartParser, FormParser)
     def get(self, request, complaint_id):
         user_profile = UserProfile.objects.filter(user=request.user).first()
@@ -262,7 +263,8 @@ class CommentListView(APIView):
         serializer = CommentSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(user=user_profile, complaint_id=complaint_id)
-        return Response(serializer.data, status=status.HTTP_201_CREATED)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
     
@@ -366,10 +368,10 @@ class ComplaintCounterView(APIView):
     permission_classes = [IsAuthenticated]
 
     def patch(self, request, complaint_id):
-        try:
-            user_profile = request.user.profile
-        except UserProfile.DoesNotExist:
+        user_profile = UserProfile.objects.filter(user=request.user).first()
+        if not user_profile:
             return Response({'error': 'Profile not found'}, status=status.HTTP_404_NOT_FOUND)
+       
         try:
             complaint = Complaint.objects.get(complaint_id=complaint_id)
             if ComplaintVote.objects.filter(user=user_profile, complaint=complaint).exists():
@@ -379,7 +381,7 @@ class ComplaintCounterView(APIView):
                 )
             ComplaintVote.objects.create(user=user_profile, complaint=complaint)
             complaint.counter = F('counter') + 1
-            complaint.save()
+            complaint.save(update_fields=['counter'])
             complaint.refresh_from_db()
             serializer = ComplaintCountSerializer(complaint)
             return Response(serializer.data, status=status.HTTP_200_OK)
