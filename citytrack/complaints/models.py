@@ -5,7 +5,8 @@ from django.contrib.auth.models import User
 COMPLAINT_STATUS = [
     ('pending', 'На розгляді'),
     ('published', 'Опубліковано'),
-    ('denied', 'Відхилено')
+    ('denied', 'Відхилено'),
+    ('resolved', 'Вирішено')
 ]
 
 
