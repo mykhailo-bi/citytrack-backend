@@ -4,10 +4,10 @@ from rest_framework import generics, permissions, viewsets
 from rest_framework.parsers import MultiPartParser, FormParser
 
 from .models import Complaint, UserProfile, Comment, DormitoryBuilding, DormitoryFloor, DormitoryRoom, ComplaintCategory, ComplaintVote
-from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer, UpdateUserRoomSerializer, ComplaintCountSerializer
+from .serializers import  ComplaintSerializer, UpdateAdminStatusSerializer, ComplaintStatusSerializer, CommentSerializer, UpdateUserSerializer, UserSerializer, UpdateUserRoomSerializer, ComplaintCountSerializer, UserRegistrationSerializer
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated, IsAdminUser
+from rest_framework.permissions import IsAuthenticated, IsAdminUser, AllowAny
 from .permissions import IsCustomAdmin, IsAdminOrCustomAdmin, IsAdminUser
 from rest_framework import status
 
@@ -20,9 +20,11 @@ class ComplaintView(APIView):
         user_profile = UserProfile.objects.filter(user=request.user).first()
         if not user_profile:
             return Response({'error': 'Unauthorized'}, status=status.HTTP_401_UNAUTHORIZED)
-        if not user_profile.is_admin:
-            return Response({'error': 'Forbidden'}, status=status.HTTP_403_FORBIDDEN)
-        complaints = Complaint.objects.all()
+        
+        if user_profile.is_admin:
+            complaints = Complaint.objects.all()
+        else:
+            complaints = Complaint.objects.filter(status='published')
         category_param = request.query_params.get('category')
         status_param = request.query_params.get('status')
         corps_param = request.query_params.get('corps')
@@ -156,6 +158,16 @@ class UserComplaintDetailView(APIView):
 
         complaint.delete()
         return Response({'status': 'Deleted succesfully'}, status=status.HTTP_204_NO_CONTENT)
+
+class UserRegistrationView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = UserRegistrationSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({"message": "User registered successfully"}, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class UpdateUserStatusView(APIView):
     permission_classes = [IsAdminUser]
