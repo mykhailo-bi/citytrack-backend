@@ -41,6 +41,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # Application definition
 
 INSTALLED_APPS = [
+    'daphne',
     'complaints',
     'corsheaders',
     'django.contrib.admin',
@@ -51,6 +52,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'rest_framework_simplejwt',
+    'channels',
 ]
 
 AUTHENTICATION_BACKENDS = [
@@ -86,6 +88,13 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'citytrack.wsgi.application'
+ASGI_APPLICATION = 'citytrack.asgi.application'
+
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    },
+}
 
 CORS_ALLOW_ALL_ORIGINS = True
 
